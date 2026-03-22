@@ -26,52 +26,30 @@ public static class DominatePatch {
   public static void applyPatch() {
     var harmony = new Harmony(Consts.modId);
 
-    MethodInfo target = AccessTools.Method(
-      typeof(Dominate), "OnPlay", new Type[] { typeof(PlayerChoiceContext), typeof(CardPlay) }
-    );
-    if (target == null) {
-      Log.debug("Dominate.OnPlay() not found!");
-      return;
-    }
-
+    MethodInfo target = Reflect.findOnPlay(typeof(Dominate));
     MethodInfo prefix = typeof(DominatePatch).GetMethod(
-      "prefix", BindingFlags.Static | BindingFlags.NonPublic
+      "prefix", Consts.flags
     )!;
 
     harmony.Patch(target, prefix: prefix);
 
-    MethodInfo keyword = AccessTools.Method(typeof(Dominate), "get_CanonicalKeywords");
-    if (keyword == null) {
-      Log.debug("Dominate.get_CanonicalKeywords() not found!");
-      return;
-    }
-
+    MethodInfo keyword = Reflect.findCanonicalKeywords(typeof(Dominate));
     MethodInfo keywordPrefix = typeof(DominatePatch).GetMethod(
-      "keywordPrefix", BindingFlags.Static | BindingFlags.NonPublic
+      "keywordPrefix", Consts.flags
     )!;
 
     harmony.Patch(keyword, prefix: keywordPrefix);
 
-    MethodInfo vars = AccessTools.Method(typeof(Dominate), "get_CanonicalVars");
-    if (vars == null) {
-      Log.debug("Dominate.get_CanonicalVars() not found!");
-      return;
-    }
-
+    MethodInfo vars = Reflect.findCanonicalVars(typeof(Dominate));
     MethodInfo varsPrefix = typeof(DominatePatch).GetMethod(
-      "varsPrefix", BindingFlags.Static | BindingFlags.NonPublic
+      "varsPrefix", Consts.flags
     )!;
 
     harmony.Patch(vars, prefix: varsPrefix);
 
-    MethodInfo upgrade = AccessTools.Method(typeof(Dominate), "OnUpgrade");
-    if (upgrade == null) {
-      Log.debug("Dominate.OnUpgrade() not found!");
-      return;
-    }
-
+    MethodInfo upgrade = Reflect.findOnUpgrade(typeof(Dominate));
     MethodInfo upgradePrefix = typeof(DominatePatch).GetMethod(
-      "upgradePrefix", BindingFlags.Static | BindingFlags.NonPublic
+      "upgradePrefix", Consts.flags
     )!;
 
     harmony.Patch(upgrade, prefix: upgradePrefix);
@@ -99,18 +77,14 @@ public static class DominatePatch {
     if (power == null)
       return;
     
-    Log.debug("Dominate: about to begin");
-    Record rec;
+    Record? rec;
     if (!table.TryGetValue(self, out rec)) {
       table.Add(self, new Record(3));
       rec = new Record(3);
     }
-    Log.debug($"Dominate: {rec}");
     
     await CreatureCmd.TriggerAnim(self.Owner.Creature, "Cast", self.Owner.Character.CastAnimDelay);
-    Log.debug($"Animation done");
     await PowerCmd.Apply<StrengthPower>(self.Owner.Creature, rec.strengthAmount, self.Owner.Creature, self, false);
-    Log.debug($"Power applied");
   }
 
   // The card used to have Exhaust. Now we remove the keyword.

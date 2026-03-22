@@ -10,14 +10,9 @@ public static class TwinStrikePatch {
   public static void applyPatch() {
     var harmony = new Harmony(Consts.modId);
 
-    MethodInfo target = AccessTools.Method(typeof(TwinStrike), "get_CanonicalVars");
-    if (target == null) {
-      Log.debug("TwinStrike.get_CanonicalVars() not found!");
-      return;
-    }
-
+    MethodInfo target = Reflect.findCanonicalVars(typeof(TwinStrike));
     MethodInfo prefix = typeof(TwinStrikePatch).GetMethod(
-      "prefix", BindingFlags.Static | BindingFlags.NonPublic
+      "prefix", Consts.flags
     )!;
 
     harmony.Patch(target, prefix: prefix);

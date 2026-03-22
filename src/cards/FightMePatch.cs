@@ -16,27 +16,14 @@ public static class FightMePatch {
     // We're patching:
     //  public FightMe(): base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true)
     // Here 2 is the cost. We reduce it to 1.
-    ConstructorInfo ctor = typeof(FightMe).GetConstructor(
-      BindingFlags.Instance | BindingFlags.Public,
-      null, System.Type.EmptyTypes, null
-    )!;
-    if (ctor == null) {
-      Log.debug("FightMe.<ctor>() not found!");
-      return;
-    }
-
-    MethodInfo transpiler = typeof(FightMePatch).GetMethod("ctorTranspiler", BindingFlags.Static | BindingFlags.NonPublic)!;
+    ConstructorInfo ctor = Reflect.findCtor(typeof(FightMe));
+    MethodInfo transpiler = typeof(FightMePatch).GetMethod("ctorTranspiler", Consts.flags)!;
 
     harmony.Patch(ctor, transpiler: transpiler);
 
     // We must also patch the numbers.
-    MethodInfo target = AccessTools.Method(typeof(FightMe), "get_CanonicalVars");
-    if (target == null) {
-      Log.debug("FightMe.get_CanonicalVars() not found!");
-      return;
-    }
-
-    MethodInfo prefix = typeof(FightMePatch).GetMethod("prefix", BindingFlags.Static | BindingFlags.NonPublic)!;
+    MethodInfo target = Reflect.findCanonicalVars(typeof(FightMe));
+    MethodInfo prefix = typeof(FightMePatch).GetMethod("prefix", Consts.flags)!;
     
     harmony.Patch(target, prefix: prefix);
 
@@ -44,9 +31,12 @@ public static class FightMePatch {
   }
 
   static IEnumerable<CodeInstruction> ctorTranspiler(IEnumerable<CodeInstruction> instructions) {
+    bool changed = false;
     foreach (var instr in instructions) {
-      if (instr.opcode == OpCodes.Ldc_I4_2)
+      if (!changed && instr.opcode == OpCodes.Ldc_I4_2) {
         instr.opcode = OpCodes.Ldc_I4_1;
+        changed = true;
+      }
       yield return instr;
     }
   }

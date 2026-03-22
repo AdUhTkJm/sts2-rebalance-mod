@@ -6,7 +6,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OutputType>Library</OutputType>
     <AssemblyName>STS2Rebalance</AssemblyName>
-    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,6 +14,9 @@
     </Reference>
     <Reference Include="0harmony">
       <HintPath>3rdparty\0Harmony.dll</HintPath>
+    </Reference>
+    <Reference Include="GodotSharp">
+      <HintPath>3rdparty\GodotSharp.dll</HintPath>
     </Reference>
   </ItemGroup>
 

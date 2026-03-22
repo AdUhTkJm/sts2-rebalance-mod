@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 
 public static class Consts {
   public const string modId = "aduhtkjm.rebalance";
@@ -13,4 +14,6 @@ public static class Consts {
   public static void registerEngText(string key, string value) {
     patchedEngText[key] = value;
   }
+
+  public const System.Reflection.BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
 }

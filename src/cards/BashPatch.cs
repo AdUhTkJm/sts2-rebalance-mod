@@ -1,4 +1,3 @@
-using System;
 using System.Reflection;
 using System.Threading.Tasks;
 using HarmonyLib;
@@ -14,16 +13,8 @@ public static class BashPatch {
     var harmony = new Harmony(Consts.modId);
 
     // Bash.OnPlay() is a private method. We manually construct its info.
-    MethodInfo target = AccessTools.Method(
-      typeof(Bash), "OnPlay", new Type[] { typeof(PlayerChoiceContext), typeof(CardPlay) }
-    );
-    if (target == null) {
-      Log.debug("Bash.OnPlay() not found!");
-      return;
-    }
-
+    MethodInfo target = Reflect.findOnPlay(typeof(Bash));
     MethodInfo prefix = typeof(BashPatch).GetMethod("prefix", BindingFlags.Static | BindingFlags.NonPublic)!;
-
     harmony.Patch(target, prefix: prefix);
 
     // Register translation.
@@ -43,13 +34,16 @@ public static class BashPatch {
 
   static async Task patchedOnPlay(Bash __instance, PlayerChoiceContext ctx, CardPlay cardPlay) {
     await PowerCmd.Apply<VulnerablePower>(
-      cardPlay.Target,
+      cardPlay.Target!,
       __instance.DynamicVars.Vulnerable.BaseValue,
       __instance.Owner.Creature,
       __instance,
       false
     );
-    await DamageCmd.Attack(__instance.DynamicVars.Damage.BaseValue).FromCard(__instance).Targeting(cardPlay.Target!)
+    await DamageCmd
+      .Attack(__instance.DynamicVars.Damage.BaseValue)
+      .FromCard(__instance)
+      .Targeting(cardPlay.Target!)
       .WithHitFx("vfx/vfx_attack_blunt", null, "blunt_attack.mp3")
       .Execute(ctx);
   }

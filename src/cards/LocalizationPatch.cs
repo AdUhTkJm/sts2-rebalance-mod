@@ -39,7 +39,6 @@ public static class LocalizationPatch {
       if (__result.ContainsKey(kv.Key)) {
         __result[kv.Key] = kv.Value;
         modif++;
-        Log.debug($"Modified: {kv.Key} = {kv.Value}");
       }
     }
     

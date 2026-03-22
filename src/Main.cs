@@ -8,11 +8,18 @@ public static class Main {
     Log.debug($"Mod ID: {Consts.modId}; Version: 0.1.0");
 
     try {
+      // Ironclad cards.
       BashPatch.applyPatch();
+      BloodWallPatch.applyPatch();
       BreakPatch.applyPatch();
-      TwinStrikePatch.applyPatch();
-      FightMePatch.applyPatch();
+      CinderPatch.applyPatch();
+      DemonFormPatch.applyPatch();
+      DismantlePatch.applyPatch();
       DominatePatch.applyPatch();
+      FightMePatch.applyPatch();
+      HemokinesisPatch.applyPatch();
+      SetupStrikePatch.applyPatch();
+      TwinStrikePatch.applyPatch();
 
       // This must be placed at the end.
       LocalizationPatch.applyPatch();
